@@ -20,9 +20,11 @@ def daily_and_sst(y, sst, path, corr):
     fig, (a1, a2) = plt.subplots(2, 1, figsize=(7, 4), sharex=True, gridspec_kw={"height_ratios": [2, 1]})
     a1.bar(daily.index, daily.values, color=BLUE, width=0.8)
     a1.set_ylabel("Up-calls per day")
-    a1.set_title(f"Daily up-calls rise as the sea warms (correlation r = {corr:.2f})", loc="left")
+    trend = "rise" if corr > 0 else "fall"
+    a1.set_title(f"Daily up-calls {trend} as the sea warms (correlation r = {corr:.2f})", loc="left")
     a2.plot(s.index, s.values, color="#333")
     a2.set_ylabel("SST (°C)")
+    fig.autofmt_xdate()
     _save(fig, path)
 
 
@@ -32,7 +34,7 @@ def hourly_profile(profile, path):
     ax.bar(profile.index, profile.values, color=colors)
     ax.set_xticks(range(0, 24, 3))
     ax.set_xlabel("Hour of day (UTC)"); ax.set_ylabel("Mean calls / hour")
-    ax.set_title("Calling peaks in the early hours of the night", loc="left")
+    ax.set_title(f"Calling peaks at {profile.idxmax():02d}:00 UTC", loc="left")
     _save(fig, path)
 
 
@@ -43,7 +45,7 @@ def acf_plot(acf_vals, ci, path):
     colors = [BLUE if l in (24, 48, 72) else GREY for l in lags[1:]]
     ax.bar(lags[1:], acf_vals[1:], color=colors, width=0.7)
     ax.set_xlabel("Lag (hours)"); ax.set_ylabel("ACF")
-    ax.set_title("Autocorrelation peaks every 24 h: a daily cycle (shaded = 95% band)", loc="left")
+    ax.set_title("Autocorrelation; lags 24, 48, 72 h in blue (shaded = 95% band)", loc="left")
     _save(fig, path)
 
 
@@ -54,6 +56,7 @@ def stl_plot(res, path):
         ax.plot(comp.index, comp.values, color=BLUE if name != "Remainder" else GREY, lw=0.8)
         ax.set_ylabel(name, fontsize=8)
     axes[0].set_title("STL decomposition of hourly calls", loc="left")
+    fig.autofmt_xdate()
     _save(fig, path)
 
 
@@ -65,7 +68,7 @@ def mase_bars(summary, path):
     for i, v in enumerate(s.mase):
         ax.text(v + 0.02, i, f"{v:.2f}", va="center", fontsize=8)
     ax.set_xlabel("MASE averaged over walk-forward folds (lower is better)")
-    ax.set_title("Seasonal models beat both baselines", loc="left")
+    ax.set_title(f"{s.model.iloc[-1]} has the lowest MASE", loc="left")
     _save(fig, path)
 
 
@@ -104,6 +107,7 @@ def residual_plot(r, acf_vals, ci, path, title="Residual diagnostics"):
     a1.axhline(0, color="#333", lw=0.8)
     a1.set_xlabel("Hour (training sample)"); a1.set_ylabel("Residual")
     a1.set_title(title, loc="left")
+    a1.tick_params(axis="x", labelrotation=20)
     a2 = fig.add_subplot(2, 2, 3)
     lags = np.arange(1, len(acf_vals))
     a2.axhspan(-ci, ci, color="#dde5f3")

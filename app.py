@@ -200,7 +200,9 @@ with tab3:
             st.info("This tab shows how up-calls are found, on labelled clips. The hourly counts being forecast "
                     "come from the data source's own automatic detector, not from these models.")
         full_width(st.dataframe, pd.DataFrame(det["metrics"]), hide_index=True)
-        if (C.FIG_DIR / "detector_pr.png").exists():
-            st.image(str(C.FIG_DIR / "detector_pr.png"), width=520)
+        pr_fig, met = C.FIG_DIR / "detector_pr.png", C.OUT_DIR / "detector_metrics.csv"
+        # an older figure may come from another clip set (e.g. simulated clips): show it only if it matches the table
+        if pr_fig.exists() and (not met.exists() or pr_fig.stat().st_mtime >= met.stat().st_mtime):
+            st.image(str(pr_fig), width=520)
     else:
         st.write("Detector stage was skipped (run without --skip-detector to include it).")
