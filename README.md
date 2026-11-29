@@ -73,13 +73,16 @@ If your network cannot reach whoi.edu, let a cloud machine fetch it:
 
 ## Current results (28 Nov 2026)
 
+The live row is a snapshot of the run with data to 08:00 UTC. The hourly job re-runs everything, so the live
+numbers move a little every hour; the website and `outputs/summary.json` always hold the newest values.
+
 Use these numbers when updating the report and paper. 80 % coverage = share of actual hours inside the 80 % band
 (target 0.80). Risk = LOW / MEDIUM / HIGH from the risk bound (75 % quantile of forecast + past errors at the same
 hour of day), thresholds 5 / 3.5 real calls/h.
 
 | Data | Best model | MAE | MASE | 80 % coverage | Risk check |
 |---|---|---|---|---|---|
-| **Live** WHOI Cape Cod Bay buoy, 30 Sep - 28 Nov 2026 04:00 UTC, 5 folds | SARIMA(2,0,1)(1,0,1)24 | 8.00 | 2.34 | 91 % | last fold LOW 30 / HIGH 42 h; all 9 hours with >= 5 calls flagged; HIGH precision 0.21 (base rate 0.12) |
+| **Live** WHOI Cape Cod Bay buoy, 30 Sep - 28 Nov 2026 08:00 UTC, 5 folds (snapshot: refreshed hourly) | SARIMA(2,0,1)(1,0,1)24 | 7.27 | 2.11 | 90 % | last fold LOW 27 / MEDIUM 2 / HIGH 43 h; all 7 hours with >= 5 calls flagged; HIGH precision 0.16 (base rate 0.10) |
 | **Real** Cape Cod Bay 2019 (DCLDE), 28 folds | SARIMAX with SST | 24.55 | 0.60 | 88 % | over all 28 folds: 75 % of HIGH hours were busy, 98 % of busy hours caught |
 | **Simulated** 60-day season through the Kaggle-trained MiniRocket (illustration only) | Holt-Winters | 0.93 | 1.32 | 91 % | last fold LOW 48 / MEDIUM 12 / HIGH 12 h |
 
