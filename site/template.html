@@ -744,7 +744,7 @@ heroRisk();
 /* ---------------- models: AIC grid, metrics, folds ---------------- */
 (() => {
   const S = D.aic, all = D.aic_all || [], amin = d3.min(all, d => d.aic);
-  $("#aicNote").textContent = `${S.n_models} SARIMA(p,0,q)(P,0,Q)24 models fitted on the first ${S.fit_hours} hours only, before any test fold. Darker = lower AIC. The outlined cell is the choice: ${S.chosen.replace(/ /g, "")}. Crossed cells did not converge.`;
+  $("#aicNote").textContent = `${S.n_models} SARIMA(p,0,q)(P,0,Q)24 models fitted on the first ${S.fit_hours} hours only, before any test fold. The stronger the blue, the lower the AIC (better). The outlined cell is the choice: ${S.chosen.replace(/ /g, "")}. Crossed cells did not converge.`;
   $("#modelsLede").textContent = `Five models compete on ${M.folds} rolling 72-hour folds: each is trained only on the hours before its fold. The 80% band is built from each model's own errors on the ${M.n_cal} previous 72-hour forecasts, so it covers real misses instead of assuming normal errors. SARIMAX sees sea temperature only up to the forecast start.`;
   const grid = $("#aicGrid");
   const lumOf = c => { const v = Object.values(d3.rgb(c)).slice(0, 3).map(x => (x /= 255) <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };   // pick the text colour with more contrast
