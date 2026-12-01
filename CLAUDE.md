@@ -87,7 +87,7 @@ Real data: `--hourly-csv data/buoy_hourly.csv` (timestamp, calls[, sst_c]) and
   (standalone; serve with the `echoguard-site` config in .claude/launch.json, port 8610). Rebuild after any
   run_all: `python site/build_site.py`. Sections: live spectrogram hero (+ WebAudio up-call), pipeline stepper,
   detector lab (real FFT in JS, contour slope), season chart with brush, day x hour map, ACF, AIC grid,
-  walk-forward bars/folds, 72-h forecast with threshold sliders/scrubber/play, CUSUM sliders, residual ACF.
+  walk-forward bars/folds, 72-h forecast with threshold sliders/scrubber/play, CUSUM sliders (residual section removed 1 Dec 2026; diagnostics stay in the dashboard).
 - `fetch_dclde.py` – REAL data reachable from the user's network: NOAA NCEI passive-acoustic bucket on Google
   Cloud (gs://noaa-passive-bioacoustic/dclde/2027/dclde2027_narw_detections_in_cape_cod_bay/), Garcia & Tolkova
   et al. 2025 (Endang Species Res 56:101-115). 118 daily Raven selection tables (336 MB, cached in data/dclde_ccb/,

@@ -147,7 +147,7 @@ footer { padding-block: 48px 64px }
   <a class="brand" href="#top">EchoGuard</a>
   <nav aria-label="Sections">
     <a href="#pipeline">Pipeline</a><a href="#detector">Detector</a><a href="#where">Where</a><a href="#season">Season</a>
-    <a href="#analysis">Analysis</a><a href="#models">Models</a><a href="#forecast">Forecast</a><a href="#diagnostics">Diagnostics</a>
+    <a href="#analysis">Analysis</a><a href="#models">Models</a><a href="#forecast">Forecast</a>
   </nav>
 </div></header>
 
@@ -336,17 +336,6 @@ footer { padding-block: 48px 64px }
     </div>
     <svg id="cusumChart" class="chart" height="200"></svg>
   </div>
-</div></section>
-
-<section id="diagnostics"><div class="wrap">
-  <div class="sec-head">
-    <div class="eyebrow">Check</div>
-    <h2>Are the residuals clean?</h2>
-    <p class="muted" id="diagLede"></p>
-  </div>
-  <div class="stats" id="diagStats"></div>
-  <svg id="racf" class="chart" height="200"></svg>
-  <p class="note" id="diagVerdict"></p>
 </div></section>
 
 <footer><div class="wrap">
@@ -873,26 +862,6 @@ heroRisk();
       svg.append("text").attr("x", x(alarm) + 9).attr("y", y(st[alarm - 1]) + 4).style("fill", css("--high")).text(`alarm +${alarm} h`); } }
   ck.oninput = cusum; chh.oninput = cusum;
   reg(all);
-})();
-
-/* ---------------- diagnostics ---------------- */
-(() => {
-  const R = D.resid;
-  $("#diagLede").textContent = `One-step residuals of the ${M.model} fit on the last fold (${R.n} hours, after dropping the first 25 start-up values). If the model had captured everything, they would be white noise.`;
-  const items = [[pf(R.ljung_box_p_24), "Ljung-Box p, lag 24", R.ljung_box_p_24 >= .05], [pf(R.ljung_box_p_48), "Ljung-Box p, lag 48", R.ljung_box_p_48 >= .05],
-    [pf(R.jarque_bera_p), "Jarque-Bera p (normality)", R.jarque_bera_p >= .05], [f(R.skew), "skew", Math.abs(R.skew) < .5], [f(R.excess_kurtosis), "excess kurtosis", Math.abs(R.excess_kurtosis) < 1]];
-  $("#diagStats").innerHTML = items.map(([v, k, ok]) => `<div class="stat"><div class="v">${v}</div><div class="k">${k}</div><span class="pill ${ok ? "ok" : "warn"}">${ok ? "passes" : "flagged"}</span></div>`).join("");
-  $("#diagVerdict").textContent = R.verdict;
-  const el = $("#racf");
-  function draw() { const w = W(el), h = 200, m = { l: 40, r: 10, t: 10, b: 26 }, svg = d3.select(el).attr("viewBox", `0 0 ${w} ${h}`); svg.selectAll("*").remove();
-    const L = d3.range(1, R.acf.length), x = d3.scaleBand(L, [m.l, w - m.r]).padding(.2), lim = Math.max(R.acf_ci * 2, d3.max(L, l => Math.abs(R.acf[l]))) * 1.15, y = d3.scaleLinear([-lim, lim], [h - m.b, m.t]);
-    svg.append("rect").attr("x", m.l).attr("width", w - m.l - m.r).attr("y", y(R.acf_ci)).attr("height", y(-R.acf_ci) - y(R.acf_ci)).attr("fill", css("--accent")).attr("opacity", .12);
-    svg.append("g").attr("transform", `translate(0,${y(0)})`).call(d3.axisBottom(x).tickValues([12, 24, 36, 48]).tickSize(0)).call(g => g.selectAll("text").attr("dy", "1.6em"));
-    svg.append("g").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4)).call(g => g.select(".domain").remove());
-    svg.append("g").selectAll("rect").data(L).join("rect").attr("x", l => x(l)).attr("width", x.bandwidth())
-      .attr("fill", l => Math.abs(R.acf[l]) > R.acf_ci ? css("--high") : css("--muted")).attr("y", l => y(Math.max(0, R.acf[l]))).attr("height", l => Math.abs(y(R.acf[l]) - y(0)))
-      .on("mousemove", (e, l) => showTip(e, `lag ${l} h · residual ACF ${f(R.acf[l], 3)}`)).on("mouseleave", hideTip); }
-  reg(draw);
 })();
 
 $("#honesty").innerHTML = M.simulated
